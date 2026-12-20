@@ -634,6 +634,68 @@ nav ul li {
     font-size: 1.1rem;
 }
 
+/* Client testimonials */
+.testimonials-section {
+    padding: 5rem 2rem;
+    text-align: center;
+}
+.testimonials-section h2 { margin-bottom: 1rem; }
+.testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+    margin: 2rem 0;
+    text-align: left;
+}
+.testimonial-card {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--color-card);
+    border: 1px solid #e3d8c8;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow-wrap: anywhere;
+}
+.testimonial-header { display: flex; align-items: center; gap: 1rem; }
+.testimonial-header img, .testimonial-initial {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+}
+.testimonial-header img { object-fit: cover; }
+.testimonial-initial {
+    display: grid;
+    place-items: center;
+    background: #f3eadc;
+    color: #704b16;
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+.testimonial-details { min-width: 0; }
+.testimonial-details strong { color: var(--color-primary); }
+.testimonial-rating { display: flex; gap: .15rem; color: #a26d22; font-size: 1.25rem; line-height: 1.25; }
+.testimonial-star-empty { color: #6b6257; }
+.testimonial-card p { margin: 1.25rem 0 0; white-space: pre-wrap; }
+.testimonial-toggle {
+    min-height: 44px;
+    padding: .5rem 0;
+    border: 0;
+    background: transparent;
+    color: #704b16;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.testimonial-toggle:hover { color: #402900; }
+.testimonials-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; color: #704b16; font-weight: 600; }
+
+@media (max-width: 600px) {
+    .testimonials-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Contact Section */
 .contact-section {
     padding: 5rem 2rem;
@@ -673,6 +735,10 @@ nav ul li {
     display: inline-block;
     max-width: 100%;
 }
+.studio-map { max-width: 920px; margin: 0 auto 3rem; }
+.studio-map h3 { margin-bottom: 1rem; }
+.studio-map iframe { width: 100%; height: 350px; border: 0; }
+.studio-map a { display: inline-flex; align-items: center; min-height: 44px; color: #f2d5a0; margin-top: .75rem; }
 .contact-form {
     display: none;
     max-width: 920px;
@@ -774,6 +840,41 @@ nav ul li {
     resize: vertical;
     min-height: 140px;
 }
+
+.enquiry-popup {
+    position: fixed;
+    inset: 0;
+    width: min(920px, calc(100% - 2rem));
+    max-width: none;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: #f9f7f3;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, .35);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+.enquiry-popup::backdrop { background: rgba(15, 20, 17, .72); }
+.enquiry-popup-close {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: .5rem 1.25rem;
+    border: 0;
+    background: #f9f7f3;
+    color: #293d32;
+    font: 600 .9rem var(--font-body);
+    text-align: right;
+    cursor: pointer;
+}
+.enquiry-popup-close:focus-visible { outline: 3px solid #8c6b31; outline-offset: -4px; }
+.enquiry-popup .contact-form { max-width: none; border: 0; border-radius: 0; box-shadow: none; }
 
 .form-row {
     display: grid;
@@ -914,6 +1015,13 @@ nav ul li {
     word-break: break-word;
     padding: 0 0.5rem;
 }
+.developer-credit { margin-top: 1rem; line-height: 1.6; }
+.footer-bottom .developer-credit a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0 .4rem;
+}
 
 /* Legal pages (Privacy, Terms) */
 .legal-page {
@@ -982,6 +1090,9 @@ body.has-reveal .reveal:focus-within {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .enquiry-popup[open] { animation: content-enter .3s ease-out; }
+    .enquiry-popup[open]::backdrop { animation: backdrop-enter .3s ease-out; }
+
     .hero > .container > h1,
     .hero > .container > p,
     .hero > .container > .hero-cta,
@@ -1007,6 +1118,10 @@ body.has-reveal .reveal:focus-within {
 @keyframes content-enter {
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
+}
+@keyframes backdrop-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 /* Gallery lightbox */
@@ -1273,6 +1388,7 @@ body.has-reveal .reveal:focus-within {
     .related-services,
     .gallery,
     .services,
+    .testimonials-section,
     .video-section {
         padding-left: 1.25rem;
         padding-right: 1.25rem;

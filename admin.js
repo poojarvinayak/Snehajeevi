@@ -18,7 +18,10 @@
     const bannerForm = document.getElementById('banner-form');
     const enquiryList = document.getElementById('enquiry-list');
     const enquiryStatus = document.getElementById('enquiry-status');
-    const MAX_BANNER_VIDEO_BYTES = 100 * 1024 * 1024;
+    const reviewForm = document.getElementById('review-form');
+    const reviewList = document.getElementById('review-list');
+    const reviewStatus = document.getElementById('review-status');
+    const MAX_BANNER_VIDEO_BYTES = 50 * 1024 * 1024;
     const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
     document.getElementById('enquiry-protection-note').textContent = config?.protectedEnquiries === true && config.turnstileSiteKey
         ? 'Anti-spam is configured in the website. Confirm the protected endpoint and database lockdown are deployed and tested.'
@@ -47,6 +50,9 @@
     let enquiryPage = 0;
     let enquiryRequest = 0;
     let bannerBusy = false;
+    let reviewRows = [];
+    let reviewsLoaded = false;
+    let reviewBusy = false;
 
     function showSection() {
         const links = Array.from(document.querySelectorAll('.admin-nav a'));
@@ -58,6 +64,7 @@
             else link.removeAttribute('aria-current');
         });
         if (selected.getAttribute('href') === '#enquiries-panel' && !manager.hidden) loadEnquiries();
+        if (selected.getAttribute('href') === '#reviews-panel' && !manager.hidden) loadReviews();
     }
 
     function paginate(items, kind, containerId, renderPage) {
@@ -307,7 +314,7 @@
 
     function validateVideo(file) {
         if (!file || !['video/mp4', 'video/webm'].includes(file.type) || file.size > MAX_BANNER_VIDEO_BYTES) {
-            throw new Error('Choose an MP4 or WebM video no larger than 100 MB.');
+            throw new Error('Choose an MP4 or WebM video no larger than 50 MB.');
         }
         return new Promise((resolve, reject) => {
             const video = document.createElement('video');
@@ -555,6 +562,78 @@
         }
     }
 
+    function renderReviews() {
+        reviewList.replaceChildren();
+        reviewForm.querySelector('button[type="submit"]').disabled = !reviewsLoaded || reviewBusy || reviewRows.length >= 5;
+        if (!reviewRows.length) reviewList.textContent = 'No testimonials added yet.';
+        reviewRows.forEach(review => {
+            const item = document.createElement('article');
+            item.className = 'enquiry-item';
+            const heading = document.createElement('h3');
+            heading.textContent = `${review.name} · ${review.rating} out of 5 stars`;
+            const text = document.createElement('p');
+            text.className = 'enquiry-details';
+            text.textContent = review.review;
+            if (review.photo_path) {
+                const photo = document.createElement('img');
+                photo.className = 'review-preview';
+                photo.src = objectUrl(review.photo_path);
+                photo.alt = '';
+                item.append(photo);
+            }
+            const remove = makeButton('Delete testimonial', async button => {
+                if (!confirm('Delete this testimonial and its photo from the website?')) return;
+                button.disabled = true;
+                try {
+                    const { data, error } = await client.from('site_testimonials').delete().eq('id', review.id).select('id');
+                    if (error) throw error;
+                    if (!data.length) throw new Error('The testimonial was not deleted. Refresh and try again.');
+                    if (review.photo_path) {
+                        const cleanup = await bucket.remove([review.photo_path]);
+                        if (cleanup.error) throw new Error(`Testimonial deleted, but its photo could not be removed: ${cleanup.error.message}`);
+                    }
+                    await refreshReviews();
+                    reviewStatus.textContent = 'Testimonial deleted. Refresh the website to see the change.';
+                } catch (error) {
+                    reviewStatus.textContent = `Could not complete deletion: ${error.message}`;
+                    try { await refreshReviews(); }
+                    catch (refreshError) { reviewStatus.textContent += ` Refresh also failed: ${refreshError.message}`; }
+                } finally {
+                    button.disabled = false;
+                }
+            });
+            item.append(heading, text, remove);
+            reviewList.append(item);
+        });
+    }
+
+    async function refreshReviews() {
+        const { data, error } = await client.from('site_testimonials')
+            .select('id,name,rating,review,photo_path,created_at')
+            .order('created_at', { ascending: false }).order('id', { ascending: false });
+        if (error) {
+            reviewsLoaded = false;
+            renderReviews();
+            throw error;
+        }
+        reviewRows = data;
+        reviewsLoaded = true;
+        renderReviews();
+    }
+
+    async function loadReviews() {
+        reviewsLoaded = false;
+        renderReviews();
+        reviewStatus.textContent = 'Loading testimonials...';
+        try {
+            await refreshReviews();
+            reviewStatus.textContent = reviewRows.length >= 5
+                ? 'Five testimonials are published. Delete one before adding another.' : '';
+        } catch (error) {
+            reviewStatus.textContent = `Could not load testimonials: ${error.message}. Check that the testimonials database migration has been applied.`;
+        }
+    }
+
     async function openManager() {
         const { data, error } = await client.rpc('is_site_admin');
         if (error) throw error;
@@ -610,6 +689,11 @@
             enquiryList.replaceChildren();
             enquiryStatus.textContent = '';
             document.getElementById('enquiry-pagination').replaceChildren();
+            reviewRows = [];
+            reviewsLoaded = false;
+            reviewList.replaceChildren();
+            reviewStatus.textContent = '';
+            reviewForm.reset();
             showStatus('Signed out.');
         } catch (error) {
             showStatus(`Sign-out failed: ${error.message}`);
@@ -618,6 +702,58 @@
         }
     });
     document.getElementById('enquiry-refresh').addEventListener('click', () => { enquiryPage = 0; loadEnquiries(); });
+    reviewForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!reviewsLoaded || reviewBusy) return;
+        const name = document.getElementById('review-name').value.trim();
+        const text = document.getElementById('review-text').value.trim();
+        const rating = Number(document.getElementById('review-rating').value);
+        const file = document.getElementById('review-photo').files[0];
+        const id = [1, 2, 3, 4, 5].find(slot => !reviewRows.some(row => row.id === slot));
+        if (!id) { reviewStatus.textContent = 'Delete a testimonial before adding another.'; return; }
+        if (!name || !text || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+            reviewStatus.textContent = 'Enter a client name, testimonial and rating.';
+            return;
+        }
+        reviewBusy = true;
+        renderReviews();
+        reviewStatus.textContent = 'Publishing testimonial...';
+        let photoPath = null;
+        let published = false;
+        try {
+            if (file) {
+                validateFile(file);
+                const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
+                const path = `testimonials/${crypto.randomUUID()}.${extension}`;
+                const upload = await bucket.upload(path, file, { contentType: file.type });
+                if (upload.error) throw upload.error;
+                photoPath = path;
+            }
+            const { error } = await client.from('site_testimonials').insert({ id, name, rating, review: text, photo_path: photoPath });
+            if (error) {
+                if (photoPath) {
+                    const cleanup = await bucket.remove([photoPath]);
+                    if (cleanup.error) throw new Error(`${error.message} Uploaded photo also needs cleanup: ${cleanup.error.message}`);
+                }
+                throw error;
+            }
+            published = true;
+            reviewForm.reset();
+            await refreshReviews();
+            reviewStatus.textContent = reviewRows.length >= 5
+                ? 'Testimonial published. All five slots are full; delete one before adding another.'
+                : 'Testimonial published. Refresh the website to see it.';
+        } catch (error) {
+            reviewStatus.textContent = published
+                ? `Testimonial was published, but the list could not be refreshed: ${error.message}`
+                : `Could not publish testimonial: ${error.message}`;
+            try { await refreshReviews(); }
+            catch (refreshError) { reviewStatus.textContent += ` Refresh also failed: ${refreshError.message}`; }
+        } finally {
+            reviewBusy = false;
+            renderReviews();
+        }
+    });
     document.getElementById('search').addEventListener('input', () => { pageIndexes.images = 0; renderExistingImages(); });
     contentPage.addEventListener('change', () => { pageIndexes.content = 0; renderContent(); });
     document.getElementById('content-search').addEventListener('input', () => { pageIndexes.content = 0; renderContent(); });
