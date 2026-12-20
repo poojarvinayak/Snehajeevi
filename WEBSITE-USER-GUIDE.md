@@ -26,10 +26,10 @@ Most dashboard changes are published as soon as they are saved. Open the website
 
 ## 3. Prepare photos
 
-- Use **JPEG, PNG or WebP**. Each image must be **10 MB or smaller**.
+- Use **JPEG, PNG or WebP**. Gallery photos, service banner photos and existing-image replacements can be up to **50 MB**.
 - For gallery photos, a landscape **4:3** image such as **1200 x 900 pixels** or **1600 x 1200 pixels** fits the gallery boxes. Other proportions may leave empty space.
 - For a replacement header logo, use a wide image with little empty space, approximately **2:1**, such as **600 x 300 pixels**. The header fits replacement logos inside a white box.
-- Service banner images use a wide, responsive area and may be cropped on different screens. Keep important subjects near the centre; check both desktop and mobile after uploading.
+- For full-width banners and service-page banner images, use **1920 x 1080 pixels (16:9)**. They use a wide, responsive area and may be cropped on different screens. Keep important subjects near the centre; check both desktop and mobile after uploading.
 - Uploaded photos and videos are public. Obtain permission before publishing someone's media, and do not upload private client-delivery files.
 
 ## 4. Add or delete gallery photos
@@ -82,7 +82,7 @@ These settings are per service page. An existing **Banner video** displays over 
 3. Wait for the success message and refresh the website.
 4. Use **Preview video** to inspect an uploaded video. Select **Remove video** next to one video, or **Remove all videos**, and confirm.
 
-You can add up to **three videos per page**. Each must be **25 MB or smaller** and **20 seconds or shorter**. Videos play muted, in upload order, and repeat. When reduced motion or data saving is enabled, or video cannot play, the page uses its image or original background instead.
+You can add up to **three videos per page**. Each must be **100 MB or smaller** and **20 seconds or shorter**. Videos play muted, in upload order, and repeat. When reduced motion or data saving is enabled, or video cannot play, the page uses its image or original background instead.
 
 ## 8. Update page text and prices
 

@@ -2,8 +2,8 @@
 .admin-page header { background: #20231f; }
 .admin-header { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 1rem 0; }
 .admin-header a { color: white; text-decoration: none; }
-.admin-brand { font-weight: 700; letter-spacing: .08em; }
-.admin-brand span { display: block; font-size: .72rem; font-weight: 400; letter-spacing: .04em; color: #d7c6a9; }
+.admin-brand { display: flex; align-items: center; }
+.admin-brand-logo { display: block; width: 140px; max-width: 45vw; height: 70px; object-fit: cover; border-radius: 14px; background: #fff; }
 .admin-website-link { border: 1px solid #6c7169; padding: .5rem .85rem; border-radius: .4rem; white-space: nowrap; }
 .admin-main { max-width: 1100px; margin: auto; padding: 2rem 1rem 5rem; }
 .admin-intro { margin: 0 0 1.5rem; }
@@ -52,7 +52,6 @@
 [hidden] { display: none !important; }
 @media (max-width: 480px) {
     .admin-header { align-items: flex-start; }
-    .admin-brand { font-size: .85rem; }
     .admin-nav { width: 100%; }
     .admin-nav a { flex: 1 1 42%; text-align: center; }
     .admin-image { grid-template-columns: 1fr; }
