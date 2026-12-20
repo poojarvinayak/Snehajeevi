@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Website Dashboard | Snehajeevi Photography</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page">
+    <header><div class="container admin-header"><a class="admin-brand" href="index.html">SNEHAJEEVI <span>Website dashboard</span></a><a class="admin-website-link" href="index.html" target="_blank" rel="noopener">View website ↗</a></div></header>
+    <main class="admin-main">
+        <div class="admin-intro">
+            <p class="admin-eyebrow">YOUR WEBSITE, YOUR STORY</p>
+            <h1>Website dashboard</h1>
+            <p>Manage enquiries, content, contact details, banner videos and photos in one place.</p>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+        <form id="login-form" class="admin-panel">
+            <h2>Owner sign in</h2>
+            <p>Sign in with your owner account to manage the website.</p>
+            <label>Email <input id="email" type="email" autocomplete="username" required></label>
+            <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+            <button type="submit">Sign in</button>
+        </form>
+        <div id="manager" hidden>
+            <div class="admin-toolbar">
+                <nav aria-label="Dashboard sections" class="admin-nav">
+                    <a href="#enquiries-panel">Enquiries</a>
+                    <a href="#content-panel">Page content</a>
+                    <a href="#contact-panel">Contact</a>
+                    <a href="#banner-panel">Banner videos</a>
+                    <a href="#banner-images-panel">Service banner images</a>
+                    <a href="#photos-panel">Add photo</a>
+                    <a href="#existing-photos-panel">Existing photos</a>
+                    <a href="#added-photos-panel">Added photos</a>
+                </nav>
+                <button id="logout" type="button" class="secondary-button">Sign out</button>
+            </div>
+            <p class="admin-note">Changes are published when saved and appear after visitors refresh. Uploaded media is public.</p>
+            <section id="enquiries-panel" class="admin-panel">
+                <h2>Enquiries</h2>
+                <p>Messages submitted through the website appear here. Refresh the inbox to check for new enquiries.</p>
+                <p id="enquiry-protection-note" class="admin-note"></p>
+                <button id="enquiry-refresh" type="button" class="secondary-button">Refresh inbox</button>
+                <p id="enquiry-status" role="status" aria-live="polite"></p>
+                <div id="enquiry-list" class="enquiry-list"></div>
+                <nav id="enquiry-pagination" class="admin-pagination" aria-label="Enquiry pages"></nav>
+            </section>
+            <section id="content-panel" class="admin-panel">
+                <h2>Page content &amp; prices</h2>
+                <p>Select a page and edit its visible text. Prices mentioned in multiple places must be updated in each place.</p>
+                <div class="admin-filters">
+                    <label>Page <select id="content-page"></select></label>
+                    <label>Find text <input id="content-search" type="search" placeholder="Search text or prices"></label>
+                </div>
+                <div id="content-list" class="content-list"></div>
+                <nav id="content-pagination" class="admin-pagination" aria-label="Text pages"></nav>
+            </section>
+            <section id="contact-panel" class="admin-panel">
+                <h2>Contact details</h2>
+                <p>These details update phone, WhatsApp and email links across the website.</p>
+                <form id="contact-settings">
+                    <div class="admin-filters">
+                        <label>Phone number with country code <input id="contact-phone" inputmode="numeric" pattern="[0-9]{8,15}" required></label>
+                        <label>WhatsApp number with country code <input id="contact-whatsapp" inputmode="numeric" pattern="[0-9]{8,15}" required></label>
+                        <label>Email address <input id="contact-email" type="email" required></label>
+                    </div>
+                    <button type="submit">Save contact details</button>
+                </form>
+            </section>
+            <section id="banner-panel" class="admin-panel">
+                <h2>Banner videos</h2>
+                <p>Add up to 3 MP4 or WebM videos per page. Each must be 25 MB or less and no longer than 20 seconds. They play in upload order, muted and looping.</p>
+                <form id="banner-form">
+                    <div class="admin-filters">
+                        <label>Page <select id="banner-page"></select></label>
+                        <label>Video <input id="banner-file" type="file" accept="video/mp4,video/webm" required></label>
+                    </div>
+                    <div class="admin-image-actions">
+                        <button type="submit">Add banner video</button>
+                        <button id="remove-banner" type="button" class="secondary-button">Remove all videos</button>
+                    </div>
+                    <p id="banner-current"></p>
+                    <ol id="banner-list" class="banner-list"></ol>
+                </form>
+            </section>
+            <section id="banner-images-panel" class="admin-panel">
+                <h2>Service banner images</h2>
+                <p>Choose a service page to upload or remove its banner image. A banner video, if present, displays over the image. Uploaded images are public.</p>
+                <form id="banner-image-form">
+                    <div class="admin-filters">
+                        <label>Service page <select id="banner-image-page"></select></label>
+                        <label>Image (JPEG, PNG or WebP; up to 10 MB) <input id="banner-image-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                    </div>
+                    <div class="admin-image-actions">
+                        <button type="submit">Upload banner image</button>
+                        <button id="remove-banner-image" type="button" class="secondary-button">Remove banner image</button>
+                        <button id="restore-banner-image" type="button" class="secondary-button">Restore original</button>
+                    </div>
+                    <p id="banner-image-current"></p>
+                </form>
+            </section>
+            <section id="photos-panel" class="admin-panel">
+                <h2>Add a gallery photo</h2>
+                <form id="add-form">
+                    <label>Gallery <select id="gallery" required></select></label>
+                    <label>Photo description <input id="gallery-alt" maxlength="160" required placeholder="Describe the photograph"></label>
+                    <label>Image (JPEG, PNG or WebP; up to 10 MB) <input id="gallery-file" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+                    <button type="submit">Upload photo</button>
+                </form>
+            </section>
+            <section id="existing-photos-panel" class="admin-panel">
+                <h2>Existing website images</h2>
+                <p>Hiding an original also hides identical original copies on other pages. Independently replaced photos remain visible. Restore the hidden original to show its copies again.</p>
+                <p>Replace a selected file before changing the search or photo page.</p>
+                <label>Find an image <input id="search" type="search" placeholder="Search image name or page"></label>
+                <div id="image-list" class="admin-image-list"></div>
+                <nav id="image-pagination" class="admin-pagination" aria-label="Existing photo pages"></nav>
+            </section>
+            <section id="added-photos-panel" class="admin-panel">
+                <h2>Added gallery photos</h2>
+                <div id="gallery-list" class="admin-image-list"></div>
+                <nav id="gallery-pagination" class="admin-pagination" aria-label="Added photo pages"></nav>
+            </section>
+        </div>
+    </main>
+    <script src="site-config.js"></script>
+    <script src="site-content.js"></script>
+    <script src="image-duplicates.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R" crossorigin="anonymous"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
