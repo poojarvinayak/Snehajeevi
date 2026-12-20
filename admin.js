@@ -18,6 +18,8 @@
     const bannerForm = document.getElementById('banner-form');
     const enquiryList = document.getElementById('enquiry-list');
     const enquiryStatus = document.getElementById('enquiry-status');
+    const MAX_BANNER_VIDEO_BYTES = 100 * 1024 * 1024;
+    const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
     document.getElementById('enquiry-protection-note').textContent = config?.protectedEnquiries === true && config.turnstileSiteKey
         ? 'Anti-spam is configured in the website. Confirm the protected endpoint and database lockdown are deployed and tested.'
         : 'Anti-spam protection is not enabled or is incomplete. Complete the setup guide before publishing the enquiry form.';
@@ -304,8 +306,8 @@
     }
 
     function validateVideo(file) {
-        if (!file || !['video/mp4', 'video/webm'].includes(file.type) || file.size > 25 * 1024 * 1024) {
-            throw new Error('Choose an MP4 or WebM video no larger than 25 MB.');
+        if (!file || !['video/mp4', 'video/webm'].includes(file.type) || file.size > MAX_BANNER_VIDEO_BYTES) {
+            throw new Error('Choose an MP4 or WebM video no larger than 100 MB.');
         }
         return new Promise((resolve, reject) => {
             const video = document.createElement('video');
@@ -333,11 +335,11 @@
         });
     }
 
-    function validateFile(file) {
+    function validateFile(file, maxSizeBytes = MAX_IMAGE_BYTES) {
         if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
             throw new Error('Choose a JPEG, PNG or WebP image.');
         }
-        if (file.size > 10 * 1024 * 1024) throw new Error('Images must be 10 MB or smaller.');
+        if (file.size > maxSizeBytes) throw new Error(`Images must be ${maxSizeBytes / (1024 * 1024)} MB or smaller.`);
     }
 
     async function removeFile(path) {
@@ -346,8 +348,8 @@
         if (error) throw new Error(`The image was updated, but the old file could not be removed: ${error.message}`);
     }
 
-    async function saveImage(id, gallery, file, alt) {
-        validateFile(file);
+    async function saveImage(id, gallery, file, alt, maxSizeBytes = MAX_IMAGE_BYTES) {
+        validateFile(file, maxSizeBytes);
         const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
         const path = `${crypto.randomUUID()}.${extension}`;
         const previous = rows.find(row => row.id === id);
@@ -594,18 +596,26 @@
             button.disabled = false;
         }
     });
-    document.getElementById('logout').addEventListener('click', async () => {
-        const { error } = await client.auth.signOut();
-        if (error) { showStatus(`Sign-out failed: ${error.message}`); return; }
-        manager.hidden = true;
-        login.hidden = false;
-        textDrafts.clear();
-        enquiryRequest++;
-        enquiryPage = 0;
-        enquiryList.replaceChildren();
-        enquiryStatus.textContent = '';
-        document.getElementById('enquiry-pagination').replaceChildren();
-        showStatus('Signed out.');
+    const logoutButton = document.getElementById('logout');
+    logoutButton.addEventListener('click', async () => {
+        logoutButton.disabled = true;
+        try {
+            const { error } = await client.auth.signOut({ scope: 'local' });
+            if (error) throw error;
+            manager.hidden = true;
+            login.hidden = false;
+            textDrafts.clear();
+            enquiryRequest++;
+            enquiryPage = 0;
+            enquiryList.replaceChildren();
+            enquiryStatus.textContent = '';
+            document.getElementById('enquiry-pagination').replaceChildren();
+            showStatus('Signed out.');
+        } catch (error) {
+            showStatus(`Sign-out failed: ${error.message}`);
+        } finally {
+            logoutButton.disabled = false;
+        }
     });
     document.getElementById('enquiry-refresh').addEventListener('click', () => { enquiryPage = 0; loadEnquiries(); });
     document.getElementById('search').addEventListener('input', () => { pageIndexes.images = 0; renderExistingImages(); });
