@@ -82,7 +82,7 @@ These settings are per service page. An existing **Banner video** displays over 
 3. Wait for the success message and refresh the website.
 4. Use **Preview video** to inspect an uploaded video. Select **Remove video** next to one video, or **Remove all videos**, and confirm.
 
-You can add up to **three videos per page**. Each must be **100 MB or smaller** and **20 seconds or shorter**. Videos play muted, in upload order, and repeat. When reduced motion or data saving is enabled, or video cannot play, the page uses its image or original background instead.
+You can add up to **three videos per page**. Each must be **50 MB or smaller** and **20 seconds or shorter**. Videos play muted, in upload order, and repeat. When reduced motion or data saving is enabled, or video cannot play, the page uses its image or original background instead.
 
 ## 8. Update page text and prices
 

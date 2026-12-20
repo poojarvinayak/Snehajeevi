@@ -18,7 +18,7 @@
     const bannerForm = document.getElementById('banner-form');
     const enquiryList = document.getElementById('enquiry-list');
     const enquiryStatus = document.getElementById('enquiry-status');
-    const MAX_BANNER_VIDEO_BYTES = 100 * 1024 * 1024;
+    const MAX_BANNER_VIDEO_BYTES = 50 * 1024 * 1024;
     const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
     document.getElementById('enquiry-protection-note').textContent = config?.protectedEnquiries === true && config.turnstileSiteKey
         ? 'Anti-spam is configured in the website. Confirm the protected endpoint and database lockdown are deployed and tested.'
@@ -307,7 +307,7 @@
 
     function validateVideo(file) {
         if (!file || !['video/mp4', 'video/webm'].includes(file.type) || file.size > MAX_BANNER_VIDEO_BYTES) {
-            throw new Error('Choose an MP4 or WebM video no larger than 100 MB.');
+            throw new Error('Choose an MP4 or WebM video no larger than 50 MB.');
         }
         return new Promise((resolve, reject) => {
             const video = document.createElement('video');
