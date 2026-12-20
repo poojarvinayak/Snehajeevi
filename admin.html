@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Website Dashboard | Snehajeevi Photography</title>
     <link rel="icon" type="image/jpeg" href="pics/logo.jpeg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261220-popup2">
     <link rel="stylesheet" href="admin.css">
 </head>
 <body class="admin-page">
@@ -15,7 +15,7 @@
         <div class="admin-intro">
             <p class="admin-eyebrow">YOUR WEBSITE, YOUR STORY</p>
             <h1>Website dashboard</h1>
-            <p>Manage enquiries, content, contact details, banner videos and photos in one place.</p>
+            <p>Manage enquiries, testimonials, content, contact details, banner videos and photos in one place.</p>
         </div>
         <p id="status" role="status" aria-live="polite"></p>
         <form id="login-form" class="admin-panel">
@@ -29,6 +29,7 @@
             <div class="admin-toolbar">
                 <nav aria-label="Dashboard sections" class="admin-nav">
                     <a href="#enquiries-panel">Enquiries</a>
+                    <a href="#reviews-panel">Client testimonials</a>
                     <a href="#content-panel">Page content</a>
                     <a href="#contact-panel">Contact</a>
                     <a href="#banner-panel">Banner videos</a>
@@ -48,6 +49,27 @@
                 <p id="enquiry-status" role="status" aria-live="polite"></p>
                 <div id="enquiry-list" class="enquiry-list"></div>
                 <nav id="enquiry-pagination" class="admin-pagination" aria-label="Enquiry pages"></nav>
+            </section>
+            <section id="reviews-panel" class="admin-panel">
+                <h2>Client testimonials</h2>
+                <p>Add up to five testimonials. Delete one before adding another when all five slots are full. These are entered by you, not automatically verified or synchronized with Google. Obtain permission before publishing a client's words or photo. Photos are public.</p>
+                <form id="review-form">
+                    <div class="admin-filters">
+                        <label>Client name <input id="review-name" maxlength="100" required></label>
+                        <label>Rating <select id="review-rating" required>
+                            <option value="5">5 stars</option>
+                            <option value="4">4 stars</option>
+                            <option value="3">3 stars</option>
+                            <option value="2">2 stars</option>
+                            <option value="1">1 star</option>
+                        </select></label>
+                    </div>
+                    <label>Testimonial <textarea id="review-text" maxlength="2000" required></textarea></label>
+                    <label>Optional photo (JPEG, PNG or WebP; up to 50 MB) <input id="review-photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                    <button type="submit">Publish testimonial</button>
+                </form>
+                <p id="review-status" role="status" aria-live="polite"></p>
+                <div id="review-list" class="enquiry-list"></div>
             </section>
             <section id="content-panel" class="admin-panel">
                 <h2>Page content &amp; prices</h2>

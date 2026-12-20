@@ -386,7 +386,7 @@ function loadTurnstile() {
     return turnstileScript;
 }
 
-document.querySelectorAll('.contact-form').forEach(form => {
+function initializeContactForm(form) {
     const formButton = form.querySelector('button[type="submit"]');
     if (formButton) formButton.textContent = 'Send enquiry';
     const header = document.createElement('div');
@@ -547,7 +547,61 @@ document.querySelectorAll('.contact-form').forEach(form => {
         }
     });
     form.classList.add('is-ready');
-});
+}
+
+const contactForms = Array.from(document.querySelectorAll('.contact-form'));
+const popupForm = contactForms[0]?.cloneNode(true);
+contactForms.forEach(initializeContactForm);
+
+if (popupForm && typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'enquiry-popup';
+    dialog.setAttribute('aria-label', 'Send us an enquiry');
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'enquiry-popup-close';
+    closeButton.setAttribute('aria-label', 'Close enquiry popup');
+    closeButton.textContent = 'Not now \u00d7';
+    closeButton.autofocus = true;
+    dialog.append(closeButton, popupForm);
+    document.body.appendChild(dialog);
+
+    let popupInitialized = false;
+    const delay = 30000;
+    function showEnquiryPopup() {
+        const active = document.activeElement;
+        const inlineFormInUse = contactForms.some(form => {
+            const rect = form.getBoundingClientRect();
+            const visible = rect.bottom > 0 && rect.top < window.innerHeight &&
+                rect.right > 0 && rect.left < window.innerWidth;
+            const hasDraft = Array.from(form.querySelectorAll('input:not([type="hidden"]), textarea, select'))
+                .some(field => field.value.trim());
+            return visible || form.contains(active) || hasDraft || form.querySelector('button[type="submit"]:disabled');
+        });
+        if (document.hidden || inlineFormInUse ||
+            document.querySelector('.lightbox.active, dialog[open], nav.active') ||
+            active?.matches('input, textarea, select, [contenteditable="true"]')) {
+            setTimeout(showEnquiryPopup, 5000);
+            return;
+        }
+        dialog.showModal();
+        if (!popupInitialized) {
+            initializeContactForm(popupForm);
+            popupInitialized = true;
+        }
+        closeButton.focus();
+    }
+
+    closeButton.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            dialog.close();
+        }
+    });
+    dialog.addEventListener('close', () => setTimeout(showEnquiryPopup, delay));
+    setTimeout(showEnquiryPopup, delay);
+}
 
 // =====================
 // Toast Notification

@@ -13,6 +13,26 @@ Cloudflare hosts the website files. Supabase stores the admin account, website s
 
 As checked on 29 November 2026, the Pages site includes the service-banner controls and updated header logo. The custom domain `sjphotography.co.in` was not yet serving the website. Check the current domain status before sharing it with customers.
 
+### Google map and client testimonials
+
+The home page includes a Google map and a link to the studio's Google listing. Client testimonials are entered manually in the dashboard; they are not automatically retrieved from Google or independently verified. They do not use the Google Places API or require Google billing. Existing Supabase storage and bandwidth usage limits and charges still apply.
+
+Before the testimonials feature can be used, a website administrator must apply the new database migration and deploy the updated website files. See [Photo manager and hosting setup](PHOTO-MANAGER-SETUP.md).
+
+To publish a testimonial, sign in and select **Client testimonials**. Enter the client's name, rating and words, optionally choose a JPEG, PNG or WebP photo up to 50 MB, and select **Publish testimonial**. Refresh the home page to see it. Obtain the client's permission before publishing their name, words or photo; all published testimonials and photos are public.
+
+Long testimonials show a short preview with a **Read more** button; visitors can expand the complete text.
+
+Up to five testimonials can be published. To replace one, select **Delete testimonial**, confirm, and then add another. Deleting attempts to remove its uploaded photo as well; if the dashboard reports that the photo could not be removed, it needs separate cleanup in Supabase Storage. Only add content you have permission to publish and that you are allowed to use under applicable terms.
+
+### Enquiry popup
+
+On pages with an enquiry form, a popup invites visitors to contact the studio after 30 seconds. Visitors can close it with **Not now** or Escape; it can appear again 30 seconds later. The popup waits while the page's enquiry form is visible or has a draft, or while a photo viewer is open. An unfinished popup message remains available when the popup reopens on the same page. Deploy the updated website files to enable it.
+
+The website footer also displays a separate developer credit and contact links. Changing the developer's phone or email requires updating the website files and redeploying; the dashboard's studio contact settings do not change these links.
+
+When deploying changes to `script.js` or `style.css`, update their version query strings in the HTML pages so browsers fetch the new files instead of using cached copies.
+
 ## 2. Sign in to the dashboard
 
 1. Open the **Admin dashboard** link above.

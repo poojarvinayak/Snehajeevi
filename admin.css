@@ -43,6 +43,8 @@
 .enquiry-item h3 { font-size: 1.05rem; overflow-wrap: anywhere; }
 .enquiry-item p { margin: .4rem 0; overflow-wrap: anywhere; }
 .enquiry-details { white-space: pre-wrap; }
+.review-preview { width: 64px; height: 64px; object-fit: cover; margin-bottom: .75rem; }
+#review-status:not(:empty) { margin-top: 1rem; }
 #enquiry-status:not(:empty) { margin-top: 1rem; }
 .banner-list { display: grid; gap: .75rem; margin-left: 1.5rem; }
 .banner-list li { padding-left: .25rem; overflow-wrap: anywhere; }
